@@ -9,8 +9,21 @@ import { DashboardPreference } from '@/components/interfaces/Settings/General/Da
 import { useLocalStorageQuery } from '@/hooks/misc/useLocalStorage'
 import { useSelectedProjectQuery } from '@/hooks/misc/useSelectedProject'
 
-export const MAX_REPLICAS_BELOW_XL = 2
-export const MAX_REPLICAS_ABOVE_XL = 5
+/**
+ * Size-specific read replica caps, mirroring the backend caps in shared/src/databases.ts.
+ * Tiers not listed here fall back to MAX_REPLICAS_DEFAULT.
+ */
+export const MAX_REPLICAS_PER_COMPUTE: Record<string, number> = {
+  ci_micro: 1,
+  ci_small: 4,
+  ci_medium: 4,
+  ci_large: 4,
+}
+export const MAX_REPLICAS_DEFAULT = 5
+
+export function getMaxReplicas(computeAddon?: string): number {
+  return MAX_REPLICAS_PER_COMPUTE[computeAddon ?? 'ci_micro'] ?? MAX_REPLICAS_DEFAULT
+}
 
 export type ReadReplicasVariables = {
   projectRef?: string

@@ -2,11 +2,7 @@ import { useMemo } from 'react'
 
 import { useParams } from 'common'
 import { useOverdueInvoicesQuery } from 'data/invoices/invoices-overdue-query'
-import {
-  MAX_REPLICAS_ABOVE_XL,
-  MAX_REPLICAS_BELOW_XL,
-  useReadReplicasQuery,
-} from 'data/read-replicas/replicas-query'
+import { getMaxReplicas, useReadReplicasQuery } from 'data/read-replicas/replicas-query'
 import { useProjectAddonsQuery } from 'data/subscriptions/project-addons-query'
 import { useCheckEntitlements } from 'hooks/misc/useCheckEntitlements'
 import { useSelectedOrganizationQuery } from 'hooks/misc/useSelectedOrganization'
@@ -44,11 +40,7 @@ export const useCheckEligibilityDeployReplica = () => {
   const isMinimallyOnSmallCompute =
     currentComputeAddon !== undefined && currentComputeAddon !== 'ci_micro'
 
-  const maxNumberOfReplicas = ['ci_micro', 'ci_small', 'ci_medium', 'ci_large'].includes(
-    currentComputeAddon ?? 'ci_micro'
-  )
-    ? MAX_REPLICAS_BELOW_XL
-    : MAX_REPLICAS_ABOVE_XL
+  const maxNumberOfReplicas = getMaxReplicas(currentComputeAddon)
   const isReachedMaxReplicas =
     (databases ?? []).filter((db) => db.identifier !== projectRef).length >= maxNumberOfReplicas
 
